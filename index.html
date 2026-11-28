@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solarium</title>
+    <link rel="stylesheet" href="css/style.css">
+        <title>Solarium_Icon</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" type="image/png" href="images/icon.png">
+</head>
+
+</head>
+<body class="map-page">
+
+    <header class="site-header">
+        <a href="index.html" class="logo">SOLA<span>RIUM</span></a>
+
+        <input type="checkbox" id="menu-toggle" class="menu-checkbox">
+        <label for="menu-toggle" class="burger-button">&#9776;</label>
+
+        <nav class="navigation-menu">
+            <a href="index.html" class="active">Карта системы</a>
+            <a href="Zaglushka.html">Текст</a>
+            <a href="Zaglushka.html">Текст</a>
+            <a href="Zaglushka.html">Текст</a>
+            <a href="Zaglushka.html">Текст</a>
+        </nav>
+    </header>
+
+    <button id="reset-camera-btn" class="reset-btn hidden">← Вернуться к обзору системы</button>
+
+    <main class="space-viewport" id="space-viewport">
+        <div class="solar-system" id="solar-system">
+            
+            <div class="sun" data-planet="sun" title="Солнце"></div>
+
+            <div class="orbit orbit-mercury">
+                <div class="planet mercury" data-planet="mercury" title="Меркурий"></div>
+            </div>
+
+            <div class="orbit orbit-venus">
+                <div class="planet venus" data-planet="venus" title="Венера"></div>
+            </div>
+
+            <div class="orbit orbit-earth">
+                <div class="planet earth" data-planet="earth" title="Земля">
+                    <div class="moon-orbit">
+                        <div class="moon" data-moon="moon" title="Луна"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="orbit orbit-mars">
+                <div class="planet mars" data-planet="mars" title="Марс">
+                    <div class="moon-orbit moon-orbit-1">
+                        <div class="moon" data-moon="phobos" title="Фобос"></div>
+                    </div>
+                    <div class="moon-orbit moon-orbit-2">
+                        <div class="moon" data-moon="deimos" title="Деймос"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="orbit orbit-jupiter">
+                <div class="planet jupiter" data-planet="jupiter" title="Юпитер">
+                    <div class="moon-orbit moon-orbit-1">
+                        <div class="moon" data-moon="europa" title="Европа"></div>
+                    </div>
+                    <div class="moon-orbit moon-orbit-2">
+                        <div class="moon" data-moon="ganymede" title="Ганимед"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="orbit orbit-saturn">
+                <div class="planet saturn" data-planet="saturn" title="Сатурн">
+                    <div class="saturn-rings"></div>
+                    <div class="moon-orbit moon-orbit-saturn">
+                        <div class="moon" data-moon="titan" title="Титан"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="orbit orbit-uranus">
+                <div class="planet uranus" data-planet="uranus" title="Уран">
+                    <div class="moon-orbit moon-orbit-uranus">
+                        <div class="moon" data-moon="titania" title="Титания"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="orbit orbit-neptune">
+                <div class="planet neptune" data-planet="neptune" title="Нептун">
+                    <div class="moon-orbit moon-orbit-neptune">
+                        <div class="moon" data-moon="triton" title="Тритон"></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <aside id="info-panel" class="info-panel hidden">
+        <button id="close-panel-btn" class="close-panel">✕</button>
+        <h2 id="planet-title">Название</h2>
+        <p id="planet-type" class="planet-tag">Тип объекта</p>
+        <p id="planet-desc" class="planet-desc">Описание...</p>
+        
+        <div class="planet-stats">
+            <div class="stat-item">
+                <span>Диаметр:</span>
+                <strong id="stat-diameter">—</strong>
+            </div>
+            <div class="stat-item">
+                <span>Температура:</span>
+                <strong id="stat-temp">—</strong>
+            </div>
+            <div class="stat-item">
+                <span>Сутки:</span>
+                <strong id="stat-day">—</strong>
+            </div>
+        </div>
+
+        <div id="moons-section" class="moons-section hidden">
+            <h3>Спутники (нажмите для сводки):</h3>
+            <div id="moons-list" class="moons-list"></div>
+        </div>
+
+        <div id="moon-card" class="moon-card hidden">
+            <div class="moon-card-header">
+                <strong id="moon-title">Спутник</strong>
+                <button id="close-moon-btn">✕</button>
+            </div>
+            <p id="moon-desc">Информация о спутнике...</p>
+        </div>
+    </aside>
+
+    <script src="js/script.js"></script>
+</body>
+</html>
