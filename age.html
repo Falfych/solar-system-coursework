@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOLARIUM - Космический возраст</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" type="image/png" href="images/icon.png">
+</head>
+<body class="subpage">
+
+    <header class="site-header">
+        <a href="index.html" class="logo">SOLA<span>RIUM</span></a>
+
+        <input type="checkbox" id="menu-toggle" class="menu-checkbox">
+        <label for="menu-toggle" class="burger-button">&#9776;</label>
+
+        <nav class="navigation-menu">
+            <a href="index.html">Карта системы</a>
+            <a href="age.html" class="active">Космический возраст</a>
+            <a href="gravity.html">Калькулятор гравитации</a>
+            <a href="quiz.html">Викторина</a>
+            <a href="feedback.html">Связь</a>
+        </nav>
+    </header>
+
+    <main class="page-container">
+        <section class="page-hero">
+            <h1>Ваш космический возраст</h1>
+            <p>Укажите дату вашего рождения, чтобы узнать, сколько местных лет и суток вы прожили на других планетах и когда отпразднуете следующий планетарный день рождения.</p>
+        </section>
+
+        <div class="age-workspace" id="age-workspace">
+            <div class="calc-controls">
+                <div class="calc-input-group">
+                    <label for="birthdate-input">Ваша дата рождения:</label>
+                    <input type="date" id="birthdate-input" value="2006-05-15">
+                </div>
+
+                <div class="earth-summary-box" id="earth-summary-box">
+                    <span>Прожито на Земле:</span>
+                    <strong id="earth-days-total">-</strong>
+                </div>
+            </div>
+
+            <div class="gravity-grid" id="age-grid"></div>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>© 2026 SOLARIUM - Интерактивный атлас Солнечной системы</p>
+    </footer>
+
+    <audio id="bg-music" src="audio/bg-music.mp3" loop preload="auto"></audio>
+    <button id="music-toggle-btn" class="music-btn" title="Фоновая музыка">🔇</button>
+
+    <script src="js/script.js"></script>
+</body>
+</html>

@@ -493,3 +493,385 @@ if (feedbackForm) {
     });
 }
 
+const ageGrid = document.getElementById("age-grid");
+
+if (ageGrid) {
+    const birthInput = document.getElementById("birthdate-input");
+    const earthDaysTotal = document.getElementById("earth-days-total");
+
+    const planetCycles = [
+        { name: "Меркурий", img: "images/mercury.png", yearDays: 87.97, solarDayHours: 4222.6 },
+        { name: "Венера", img: "images/venus.png", yearDays: 224.70, solarDayHours: 2802.0 },
+        { name: "Земля", img: "images/earth.png", yearDays: 365.256, solarDayHours: 24.0 },
+        { name: "Марс", img: "images/mars.png", yearDays: 686.98, solarDayHours: 24.66 },
+        { name: "Юпитер", img: "images/jupiter.png", yearDays: 4332.59, solarDayHours: 9.93 },
+        { name: "Сатурн", img: "images/saturn.png", yearDays: 10759.22, solarDayHours: 10.7 },
+        { name: "Уран", img: "images/uranus.png", yearDays: 30688.5, solarDayHours: 17.24 },
+        { name: "Нептун", img: "images/neptune.png", yearDays: 60195.0, solarDayHours: 16.11 }
+    ];
+
+    function formatRuDate(dateObj) {
+        return dateObj.toLocaleDateString("ru-RU", {
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+        });
+    }
+
+    function renderAgeCards() {
+        const birthDate = new Date(birthInput.value);
+        const now = new Date();
+
+        if (isNaN(birthDate.getTime()) || birthDate > now) {
+            earthDaysTotal.textContent = "Укажите корректную дату в прошлом";
+            ageGrid.innerHTML = "";
+            return;
+        }
+
+        const diffMs = now - birthDate;
+        const earthDays = diffMs / (1000 * 60 * 60 * 24);
+        const earthHours = diffMs / (1000 * 60 * 60);
+
+        earthDaysTotal.textContent = `${Math.floor(earthDays).toLocaleString("ru-RU")} земных дней`;
+        ageGrid.innerHTML = "";
+
+        planetCycles.forEach(planet => {
+            const planetYears = earthDays / planet.yearDays;
+            const planetSols = Math.floor(earthHours / planet.solarDayHours);
+
+            const nextIntegerYear = Math.floor(planetYears) + 1;
+            const totalDaysToNextBday = nextIntegerYear * planet.yearDays;
+            const nextBdayDate = new Date(birthDate.getTime() + totalDaysToNextBday * 24 * 60 * 60 * 1000);
+
+            const card = document.createElement("div");
+            card.className = "gravity-card";
+            card.innerHTML = `
+                <div class="gravity-card-header">
+                    <img src="${planet.img}" alt="${planet.name}">
+                    <div>
+                        <h3>${planet.name}</h3>
+                        <span class="gravity-ratio">Год = ${planet.yearDays} земн. дн.</span>
+                    </div>
+                </div>
+                <div class="gravity-results">
+                    <div class="res-block">
+                        <span>Ваш возраст:</span>
+                        <strong class="highlight">${planetYears.toFixed(2)} лет</strong>
+                    </div>
+                    <div class="res-block">
+                        <span>Прожито суток:</span>
+                        <strong>${planetSols.toLocaleString("ru-RU")}</strong>
+                    </div>
+                </div>
+                <div class="next-birthday-tag">
+                    Следующий ДР (${nextIntegerYear}-й год):<br>
+                    <strong>${formatRuDate(nextBdayDate)}</strong>
+                </div>
+            `;
+            ageGrid.appendChild(card);
+        });
+    }
+
+    renderAgeCards();
+    birthInput.addEventListener("change", renderAgeCards);
+    birthInput.addEventListener("input", renderAgeCards);
+}
+
+const quizData = [
+    {
+        type: 'single',
+        question: 'Какая планета Солнечной системы имеет самую высокую температуру поверхности?',
+        options: ['Меркурий', 'Венера', 'Марс', 'Юпитер'],
+        correct: ['Венера'],
+        explanation: 'Несмотря на то что Меркурий ближе к Солнцу, плотная атмосфера Венеры из углекислого газа создаёт мощный парниковый эффект — температура там достигает +465 °C.'
+    },
+    {
+        type: 'multiple',
+        question: 'Какие из перечисленных планет относятся к газовым гигантам?',
+        options: ['Юпитер', 'Уран', 'Сатурн', 'Нептун'],
+        correct: ['Юпитер', 'Сатурн'],
+        explanation: 'Юпитер и Сатурн — классические газовые гиганты, состоящие в основном из водорода и гелия. Уран и Нептун выделяют в отдельный класс ледяных гигантов.'
+    },
+    {
+        type: 'order',
+        question: 'Расположите планеты в правильном порядке от Солнца (от ближайшей к самой далёкой):',
+        items: ['Меркурий', 'Венера', 'Земля', 'Марс', 'Юпитер', 'Сатурн', 'Уран', 'Нептун'],
+        explanation: 'Правильный порядок от Солнца: Меркурий, Венера, Земля, Марс, Юпитер, Сатурн, Уран, Нептун.'
+    },
+    {
+        type: 'single',
+        question: 'На какой планете находится самая высокая известная гора в Солнечной системе — вулкан Олимп?',
+        options: ['Земля', 'Венера', 'Марс', 'Меркурий'],
+        correct: ['Марс'],
+        explanation: 'Потухший вулкан Олимп на Марсе возвышается примерно на 21,9 км над уровнем поверхности — это почти в 2,5 раза выше Эвереста.'
+    },
+    {
+        type: 'multiple',
+        question: 'У каких планет Солнечной системы вообще НЕТ естественных спутников?',
+        options: ['Меркурий', 'Венера', 'Марс', 'Уран'],
+        correct: ['Меркурий', 'Венера'],
+        explanation: 'Меркурий и Венера — единственные планеты Солнечной системы, у которых нет ни одного спутника.'
+    },
+    {
+        type: 'single',
+        question: 'Между орбитами каких двух планет расположен Главный пояс астероидов?',
+        options: ['Земли и Марса', 'Марса и Юпитера', 'Юпитера и Сатурна', 'Венеры и Земли'],
+        correct: ['Марса и Юпитера'],
+        explanation: 'Главный пояс астероидов находится между орбитами Марса и Юпитера, где мощная гравитация Юпитера не позволила обломкам сформировать полноценную планету.'
+    },
+    {
+        type: 'multiple',
+        question: 'Какие планеты вращаются вокруг своей оси в обратную сторону по сравнению с Землёй (ретроградное вращение)?',
+        options: ['Венера', 'Марс', 'Уран', 'Сатурн'],
+        correct: ['Венера', 'Уран'],
+        explanation: 'Венера вращается с востока на запад, а ось вращения Урана наклонена почти на 98° («лежит на боку»), из-за чего его вращение также считается ретроградным.'
+    },
+    {
+        type: 'single',
+        question: 'Какой спутник является самым большим в Солнечной системе (он даже крупнее Меркурия)?',
+        options: ['Титан', 'Луна', 'Ганимед', 'Европа'],
+        correct: ['Ганимед'],
+        explanation: 'Ганимед (спутник Юпитера) имеет диаметр 5 268 км, что превосходит диаметр планеты Меркурий (4 879 км).'
+    },
+    {
+        type: 'single',
+        question: 'Какая планета обладает самой низкой средней плотностью — настолько малой, что теоретически могла бы плавать в воде?',
+        options: ['Юпитер', 'Сатурн', 'Уран', 'Нептун'],
+        correct: ['Сатурн'],
+        explanation: 'Средняя плотность Сатурна составляет около 0,687 г/см³, что меньше плотности воды (1 г/см³).'
+    },
+    {
+        type: 'single',
+        question: 'Что представляет собой Большое Красное Пятно на Юпитере?',
+        options: ['Огромный кратер', 'Гигантский антициклонический шторм', 'Выход расплавленной лавы', 'Тень от спутника Ио'],
+        correct: ['Гигантский антициклонический шторм'],
+        explanation: 'Большое Красное Пятно — это гигантский атмосферный вихрь (шторм), который наблюдается уже несколько столетий и по размерам превосходит Землю.'
+    }
+];
+
+let currentQuestionIndex = 0;
+let score = 0;
+let selectedAnswers = [];
+let currentOrder = [];
+let isAnswered = false;
+
+const badgeEl = document.getElementById('quiz-type-badge');
+const titleEl = document.getElementById('quiz-question-title');
+const optionsContainer = document.getElementById('quiz-options-container');
+const explanationEl = document.getElementById('quiz-explanation');
+const submitBtn = document.getElementById('quiz-submit-btn');
+const nextBtn = document.getElementById('quiz-next-btn');
+const progressText = document.getElementById('quiz-progress-text');
+const progressFill = document.getElementById('quiz-progress-fill');
+const scoreBadge = document.getElementById('quiz-score-badge');
+
+function shuffleArray(arr) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+}
+
+function renderQuestion() {
+    isAnswered = false;
+    selectedAnswers = [];
+    explanationEl.classList.add('hidden');
+    submitBtn.classList.remove('hidden');
+    nextBtn.classList.add('hidden');
+    optionsContainer.innerHTML = '';
+
+    const q = quizData[currentQuestionIndex];
+    progressText.textContent = `Вопрос ${currentQuestionIndex + 1} из ${quizData.length}`;
+    progressFill.style.width = `${((currentQuestionIndex + 1) / quizData.length) * 100}%`;
+    titleEl.textContent = q.question;
+
+    if (q.type === 'single') {
+        badgeEl.textContent = 'Один правильный ответ';
+        renderChoiceOptions(q, false);
+    } else if (q.type === 'multiple') {
+        badgeEl.textContent = 'Несколько правильных ответов';
+        renderChoiceOptions(q, true);
+    } else if (q.type === 'order') {
+        badgeEl.textContent = 'Расставьте в правильном порядке';
+        currentOrder = shuffleArray(q.items);
+        renderOrderList();
+    }
+}
+
+function renderChoiceOptions(q, isMultiple) {
+    q.options.forEach((optText) => {
+        const div = document.createElement('div');
+        div.className = 'quiz-option';
+        div.dataset.value = optText;
+
+        const marker = document.createElement('span');
+        marker.textContent = isMultiple ? '☐' : '○';
+        marker.style.color = '#00d2ff';
+        marker.style.fontSize = '1.2rem';
+
+        const label = document.createElement('span');
+        label.textContent = optText;
+
+        div.append(marker, label);
+
+        div.addEventListener('click', () => {
+            if (isAnswered) return;
+            if (isMultiple) {
+                if (selectedAnswers.includes(optText)) {
+                    selectedAnswers = selectedAnswers.filter(item => item !== optText);
+                    div.classList.remove('selected');
+                    marker.textContent = '☐';
+                } else {
+                    selectedAnswers.push(optText);
+                    div.classList.add('selected');
+                    marker.textContent = '☑';
+                }
+            } else {
+                selectedAnswers = [optText];
+                document.querySelectorAll('.quiz-option').forEach(el => {
+                    el.classList.remove('selected');
+                    el.firstChild.textContent = '○';
+                });
+                div.classList.add('selected');
+                marker.textContent = '●';
+            }
+        });
+
+        optionsContainer.appendChild(div);
+    });
+}
+
+function renderOrderList() {
+    optionsContainer.innerHTML = '';
+    const list = document.createElement('div');
+    list.className = 'planet-order-list';
+
+    currentOrder.forEach((planet, idx) => {
+        const item = document.createElement('div');
+        item.className = 'planet-order-item';
+
+        const info = document.createElement('div');
+        info.className = 'planet-order-info';
+        info.innerHTML = `<span class="planet-order-num">${idx + 1}.</span> <span>${planet}</span>`;
+
+        const btns = document.createElement('div');
+        btns.className = 'planet-move-btns';
+
+        const upBtn = document.createElement('button');
+        upBtn.className = 'move-btn';
+        upBtn.textContent = '↑';
+        upBtn.disabled = idx === 0 || isAnswered;
+        upBtn.onclick = () => movePlanet(idx, -1);
+
+        const downBtn = document.createElement('button');
+        downBtn.className = 'move-btn';
+        downBtn.textContent = '↓';
+        downBtn.disabled = idx === currentOrder.length - 1 || isAnswered;
+        downBtn.onclick = () => movePlanet(idx, 1);
+
+        btns.append(upBtn, downBtn);
+        item.append(info, btns);
+        list.appendChild(item);
+    });
+
+    optionsContainer.appendChild(list);
+}
+
+function movePlanet(index, direction) {
+    if (isAnswered) return;
+    const targetIndex = index + direction;
+    if (targetIndex < 0 || targetIndex >= currentOrder.length) return;
+    [currentOrder[index], currentOrder[targetIndex]] = [currentOrder[targetIndex], currentOrder[index]];
+    renderOrderList();
+}
+
+submitBtn.addEventListener('click', () => {
+    const q = quizData[currentQuestionIndex];
+    if ((q.type === 'single' || q.type === 'multiple') && selectedAnswers.length === 0) {
+        alert('Выберите хотя бы один вариант ответа!');
+        return;
+    }
+
+    isAnswered = true;
+    let isCorrect = false;
+
+    if (q.type === 'single' || q.type === 'multiple') {
+        const sortedSelected = [...selectedAnswers].sort().join('|');
+        const sortedCorrect = [...q.correct].sort().join('|');
+        isCorrect = sortedSelected === sortedCorrect;
+
+        document.querySelectorAll('.quiz-option').forEach((el) => {
+            el.classList.add('disabled');
+            const val = el.dataset.value;
+            if (q.correct.includes(val)) {
+                el.classList.add('correct');
+            } else if (selectedAnswers.includes(val)) {
+                el.classList.add('wrong');
+            }
+        });
+    } else if (q.type === 'order') {
+        isCorrect = currentOrder.every((val, idx) => val === q.items[idx]);
+        renderOrderList();
+        const items = document.querySelectorAll('.planet-order-item');
+        items.forEach((el, idx) => {
+            el.style.borderColor = currentOrder[idx] === q.items[idx] ? '#22c55e' : '#ef4444';
+        });
+    }
+
+    if (isCorrect) {
+        score++;
+        scoreBadge.textContent = `Счёт: ${score}`;
+    }
+
+    explanationEl.innerHTML = `<strong>${isCorrect ? '✅ Верно!' : '❌ Неверно.'}</strong> ${q.explanation}`;
+    explanationEl.classList.remove('hidden');
+    submitBtn.classList.add('hidden');
+    nextBtn.classList.remove('hidden');
+    nextBtn.textContent = currentQuestionIndex === quizData.length - 1 ? 'Показать результаты' : 'Следующий вопрос →';
+});
+
+nextBtn.addEventListener('click', () => {
+    currentQuestionIndex++;
+    if (currentQuestionIndex < quizData.length) {
+        renderQuestion();
+    } else {
+        showResults();
+    }
+});
+
+function showResults() {
+    document.getElementById('quiz-card').classList.add('hidden');
+    const resultCard = document.getElementById('quiz-result-card');
+    resultCard.classList.remove('hidden');
+
+    document.getElementById('final-score').textContent = `${score} / ${quizData.length}`;
+    const rankEl = document.getElementById('final-rank');
+    const commentEl = document.getElementById('final-comment');
+
+    if (score === 10) {
+        rankEl.textContent = 'Звание: Командор Солнечной системы';
+        commentEl.textContent = 'Безупречный результат! Вы знаете о планетах всё.';
+    } else if (score >= 7) {
+        rankEl.textContent = 'Звание: Пилот межпланетного корабля';
+        commentEl.textContent = 'Отличные знания! Вы уверенно ориентируетесь в космосе.';
+    } else if (score >= 4) {
+        rankEl.textContent = 'Звание: Кадет космической академии';
+        commentEl.textContent = 'Неплохо, но есть повод заглянуть на карту системы и освежить факты.';
+    } else {
+        rankEl.textContent = 'Звание: Космический турист';
+        commentEl.textContent = 'Самое время изучить разделы SOLARIUM и попробовать снова!';
+    }
+}
+
+document.getElementById('quiz-restart-btn').addEventListener('click', () => {
+    currentQuestionIndex = 0;
+    score = 0;
+    scoreBadge.textContent = 'Счёт: 0';
+    document.getElementById('quiz-result-card').classList.add('hidden');
+    document.getElementById('quiz-card').classList.remove('hidden');
+    renderQuestion();
+});
+
+renderQuestion();
