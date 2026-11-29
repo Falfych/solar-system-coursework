@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOLARIUM - Калькулятор гравитации</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" type="image/png" href="images/icon.png">
+</head>
+<body class="subpage">
+
+    <header class="site-header">
+        <a href="index.html" class="logo">SOLA<span>RIUM</span></a>
+
+        <input type="checkbox" id="menu-toggle" class="menu-checkbox">
+        <label for="menu-toggle" class="burger-button">&#9776;</label>
+
+        <nav class="navigation-menu">
+            <a href="index.html">Карта системы</a>
+            <a href="Zaglushka.html">Текст</a>
+            <a href="gravity.html" class="active">Калькулятор гравитации</a>
+            <a href="Zaglushka.html">Текст</a>
+            <a href="feedback.html">Связь</a>
+        </nav>
+    </header>
+
+    <main class="page-container">
+        <section class="page-hero">
+            <h1>Калькулятор гравитации и прыжков</h1>
+            <p>Введите высоту вашего прыжка и вес на Земле, чтобы узнать, насколько высоко вы сможете взлететь на Луне, Марсе и других телах Солнечной системы.</p>
+        </section>
+
+        <div class="gravity-workspace" id="gravity-workspace">
+            <div class="calc-controls">
+                <div class="calc-input-group">
+                    <label for="jump-input">Высота прыжка на Земле (см):</label>
+                    <input type="number" id="jump-input" value="50" min="1" max="500">
+                </div>
+
+                <div class="calc-input-group">
+                    <label for="weight-input">Ваш вес на Земле (кг):</label>
+                    <input type="number" id="weight-input" value="70" min="1" max="500">
+                </div>
+
+            </div>
+
+            <div class="gravity-grid" id="gravity-grid"></div>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>© 2026 SOLARIUM - Интерактивный атлас Солнечной системы</p>
+    </footer>
+
+    <audio id="bg-music" src="audio/bg-music.mp3" loop preload="auto"></audio>
+    <button id="music-toggle-btn" class="music-btn" title="Фоновая музыка">🔇</button>
+
+    <script src="js/script.js"></script>
+</body>
+</html>

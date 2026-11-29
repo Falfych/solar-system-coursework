@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOLARIUM - Обратная связь</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" type="image/png" href="images/icon.png">
+</head>
+<body class="subpage">
+
+    <header class="site-header">
+        <a href="index.html" class="logo">SOLA<span>RIUM</span></a>
+
+        <input type="checkbox" id="menu-toggle" class="menu-checkbox">
+        <label for="menu-toggle" class="burger-button">&#9776;</label>
+
+        <nav class="navigation-menu">
+            <a href="index.html">Карта системы</a>
+            <a href="Zaglushka.html">Текст</a>
+            <a href="gravity.html">Калькулятор гравитации</a>
+            <a href="Zaglushka.html">Текст</a>
+            <a href="feedback.html" class="active">Связь</a>
+        </nav>
+    </header>
+
+    <main class="page-container">
+        <section class="page-hero">
+            <h1>Центр связи и обратной связи</h1>
+            <p>Оставьте отзыв о работе интерактивного атласа, предложите новые объекты для карты или сообщите о неточности в данных.</p>
+        </section>
+
+        <div class="feedback-workspace" id="feedback-workspace">
+            <form class="feedback-card" id="feedback-form">
+                <div class="form-row">
+                    <div class="form-field">
+                        <label for="fb-name">Ваше имя:</label>
+                        <input type="text" id="fb-name" placeholder="Например, Алексей" required>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="fb-email">Электронная почта:</label>
+                        <input type="email" id="fb-email" placeholder="alexey@example.com" required>
+                    </div>
+                </div>
+
+                <div class="form-field">
+                    <label for="fb-topic">Тема обращения:</label>
+                    <select id="fb-topic">
+                        <option value="review">Общий отзыв о ресурсе</option>
+                        <option value="object">Предложить новый космический объект</option>
+                        <option value="bug">Сообщить об ошибке или неточности</option>
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label for="fb-message">Текст сообщения:</label>
+                    <textarea id="fb-message" rows="2" placeholder="Напишите ваше сообщение..." required></textarea>
+                </div>
+
+                <div class="captcha-panel">
+                    <label>Подтвердите, что вы не робот:</label>
+                    <div class="captcha-controls">
+                        <div id="fb-captcha-code" class="captcha-display"></div>
+                        <input type="text" id="fb-captcha-input" placeholder="Введите код">
+                        <button type="button" id="fb-check-captcha" class="captcha-verify-btn">Проверить</button>
+                    </div>
+                    <p id="fb-captcha-status" class="captcha-status"></p>
+                </div>
+
+                <button type="submit" id="fb-submit-btn" class="feedback-submit-btn" disabled>Отправить сообщение</button>
+            </form>
+
+            <div id="fb-success-box" class="feedback-card success-box hidden">
+                <div class="success-icon">✓</div>
+                <h2>Сообщение успешно отправлено!</h2>
+                <p id="fb-success-text">Спасибо за обратную связь. Ваши данные приняты в обработку.</p>
+                <button type="button" id="fb-reset-form-btn" class="feedback-submit-btn">Отправить ещё одно сообщение</button>
+            </div>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>© 2026 SOLARIUM - Интерактивный атлас Солнечной системы</p>
+    </footer>
+
+    <audio id="bg-music" src="audio/bg-music.mp3" loop preload="auto"></audio>
+    <button id="music-toggle-btn" class="music-btn" title="Фоновая музыка">🔇</button>
+
+    <script src="js/script.js"></script>
+</body>
+</html>

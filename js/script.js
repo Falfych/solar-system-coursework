@@ -281,3 +281,215 @@ if (solarSystem) {
 
     requestAnimationFrame(updateCamera);
 }
+
+const gravityGrid = document.getElementById("gravity-grid");
+
+if (gravityGrid) {
+    const jumpInput = document.getElementById("jump-input");
+    const weightInput = document.getElementById("weight-input");
+
+    const gravityBodies = [
+        { name: "Луна", img: "images/moon.png", ratio: 0.165, g: "1.62 м/с²" },
+        { name: "Меркурий", img: "images/mercury.png", ratio: 0.38, g: "3.70 м/с²" },
+        { name: "Марс", img: "images/mars.png", ratio: 0.38, g: "3.72 м/с²" },
+        { name: "Венера", img: "images/venus.png", ratio: 0.904, g: "8.87 м/с²" },
+        { name: "Земля", img: "images/earth.png", ratio: 1.0, g: "9.81 м/с²" },
+        { name: "Уран", img: "images/uranus.png", ratio: 0.886, g: "8.69 м/с²" },
+        { name: "Сатурн", img: "images/saturn.png", ratio: 1.065, g: "10.44 м/с²" },
+        { name: "Нептун", img: "images/neptune.png", ratio: 1.14, g: "11.15 м/с²" },
+        { name: "Юпитер", img: "images/jupiter.png", ratio: 2.528, g: "24.79 м/с²" }
+    ];
+
+    function renderGravityCards() {
+        let earthJumpCm = parseFloat(jumpInput.value);
+        let earthWeightKg = parseFloat(weightInput.value);
+
+        if (isNaN(earthJumpCm) || earthJumpCm <= 0) earthJumpCm = 50;
+        if (isNaN(earthWeightKg) || earthWeightKg <= 0) earthWeightKg = 70;
+
+        gravityGrid.innerHTML = "";
+        const maxJump = earthJumpCm / 0.165;
+
+        gravityBodies.forEach(body => {
+            const newJumpCm = earthJumpCm / body.ratio;
+            const newWeightKg = earthWeightKg * body.ratio;
+
+            const jumpText = newJumpCm >= 100
+                ? (newJumpCm / 100).toFixed(2) + " м"
+                : Math.round(newJumpCm) + " см";
+
+            const barPercent = Math.min(100, Math.round((newJumpCm / maxJump) * 100));
+
+            const card = document.createElement("div");
+            card.className = "gravity-card";
+            card.innerHTML = `
+                <div class="gravity-card-header">
+                    <img src="${body.img}" alt="${body.name}">
+                    <div>
+                        <h3>${body.name}</h3>
+                        <span class="gravity-ratio">g = ${body.g} (${Math.round(body.ratio * 100)}% от земной)</span>
+                    </div>
+                </div>
+                <div class="gravity-results">
+                    <div class="res-block">
+                        <span>Высота прыжка:</span>
+                        <strong class="highlight">${jumpText}</strong>
+                    </div>
+                    <div class="res-block">
+                        <span>Ваш вес:</span>
+                        <strong>${newWeightKg.toFixed(1)} кг</strong>
+                    </div>
+                </div>
+                <div class="jump-bar-bg">
+                    <div class="jump-bar-fill" style="width: ${barPercent}%"></div>
+                </div>
+            `;
+            gravityGrid.appendChild(card);
+        });
+    }
+
+    renderGravityCards();
+    jumpInput.addEventListener("input", renderGravityCards);
+    weightInput.addEventListener("input", renderGravityCards);
+    
+}
+
+const bgMusic = document.getElementById("bg-music");
+const musicBtn = document.getElementById("music-toggle-btn");
+
+if (bgMusic && musicBtn) {
+    bgMusic.volume = 0.35;
+
+    const savedTime = parseFloat(localStorage.getItem("solarium_music_time"));
+    if (!isNaN(savedTime)) {
+        bgMusic.currentTime = savedTime;
+    }
+
+    function updateMusicUI(isPlaying) {
+        musicBtn.classList.toggle("playing", isPlaying);
+        musicBtn.textContent = isPlaying ? "🔊" : "🔇";
+    }
+
+    if (localStorage.getItem("solarium_music_playing") === "true") {
+        bgMusic.play().then(() => {
+            updateMusicUI(true);
+        }).catch(() => {
+            updateMusicUI(false);
+        });
+    }
+
+    musicBtn.addEventListener("click", () => {
+        if (bgMusic.paused) {
+            bgMusic.play();
+            localStorage.setItem("solarium_music_playing", "true");
+            updateMusicUI(true);
+        } else {
+            bgMusic.pause();
+            localStorage.setItem("solarium_music_playing", "false");
+            updateMusicUI(false);
+        }
+    });
+
+    window.addEventListener("beforeunload", () => {
+        localStorage.setItem("solarium_music_time", bgMusic.currentTime);
+    });
+}
+
+const feedbackForm = document.getElementById("feedback-form");
+
+if (feedbackForm) {
+    const fbName = document.getElementById("fb-name");
+    const fbCaptchaCode = document.getElementById("fb-captcha-code");
+    const fbCaptchaInput = document.getElementById("fb-captcha-input");
+    const fbCheckBtn = document.getElementById("fb-check-captcha");
+    const fbStatus = document.getElementById("fb-captcha-status");
+    const fbSubmitBtn = document.getElementById("fb-submit-btn");
+
+    const successBox = document.getElementById("fb-success-box");
+    const successText = document.getElementById("fb-success-text");
+    const resetFormBtn = document.getElementById("fb-reset-form-btn");
+
+    let expectedAnswer = "";
+    let isMathMode = false;
+
+    function isEmpty(obj) {
+        for (let key in obj) {
+            return false;
+        }
+        return true;
+    }
+
+    function createLetterCaptcha() {
+        isMathMode = false;
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz";
+        let code = "";
+        for (let i = 0; i < 5; i++) {
+            code += chars[Math.floor(Math.random() * chars.length)];
+        }
+        expectedAnswer = code;
+        fbCaptchaCode.textContent = code;
+        fbCaptchaInput.value = "";
+        fbCaptchaInput.placeholder = "Введите код";
+    }
+
+    function createMathCaptcha() {
+        isMathMode = true;
+        const n = Math.floor(Math.random() * 15) + 1;
+        const m = Math.floor(Math.random() * 15) + 1;
+        expectedAnswer = String(n + m);
+        fbCaptchaCode.textContent = `${n} + ${m} = ?`;
+        fbCaptchaInput.value = "";
+        fbCaptchaInput.placeholder = "Введите сумму";
+    }
+
+    createLetterCaptcha();
+
+    fbCheckBtn.addEventListener("click", () => {
+        const val = fbCaptchaInput.value.trim();
+        const checkObj = {};
+        if (val !== "") {
+            checkObj.answer = val;
+        }
+
+        if (isEmpty(checkObj)) {
+            fbStatus.style.color = "#ff7675";
+            fbStatus.textContent = "Ошибка: введите код проверки.";
+            fbSubmitBtn.disabled = true;
+            return;
+        }
+
+        if (checkObj.answer === expectedAnswer) {
+            fbStatus.style.color = "#00f2fe";
+            fbStatus.textContent = "Проверка пройдена! Кнопка отправки активна.";
+            fbSubmitBtn.disabled = false;
+        } else {
+            fbSubmitBtn.disabled = true;
+            fbStatus.style.color = "#ff7675";
+            if (!isMathMode) {
+                fbStatus.textContent = "Неверный код! Решите математический пример:";
+                createMathCaptcha();
+            } else {
+                fbStatus.textContent = "Неверный ответ! Попробуйте новый пример:";
+                createMathCaptcha();
+            }
+        }
+    });
+
+    feedbackForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const userName = fbName.value.trim() || "Пользователь";
+        successText.textContent = `Спасибо, ${userName}! Ваше обращение успешно зарегистрировано.`;
+        feedbackForm.classList.add("hidden");
+        successBox.classList.remove("hidden");
+    });
+
+    resetFormBtn.addEventListener("click", () => {
+        feedbackForm.reset();
+        fbSubmitBtn.disabled = true;
+        fbStatus.textContent = "";
+        createLetterCaptcha();
+        successBox.classList.add("hidden");
+        feedbackForm.classList.remove("hidden");
+    });
+}
+
