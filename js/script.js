@@ -265,7 +265,6 @@ if (solarSystem) {
             targetX = currentX + deltaX;
             targetY = currentY + deltaY;
 
-            // Плавно разгоняем камеру от 0.025 до 0.065, чтобы не было резкого рывка в начале
             cameraSpeed += (0.065 - cameraSpeed) * 0.04;
         } else {
             cameraSpeed = 0.035;
@@ -452,19 +451,19 @@ if (feedbackForm) {
         }
 
         if (isEmpty(checkObj)) {
-            fbStatus.style.color = "#ff7675";
+            fbStatus.style.color = "var(--bad)";
             fbStatus.textContent = "Ошибка: введите код проверки.";
             fbSubmitBtn.disabled = true;
             return;
         }
 
         if (checkObj.answer === expectedAnswer) {
-            fbStatus.style.color = "#00f2fe";
+            fbStatus.style.color = "var(--accent-cyan)";
             fbStatus.textContent = "Проверка пройдена! Кнопка отправки активна.";
             fbSubmitBtn.disabled = false;
         } else {
             fbSubmitBtn.disabled = true;
-            fbStatus.style.color = "#ff7675";
+            fbStatus.style.color = "var(--bad)";
             if (!isMathMode) {
                 fbStatus.textContent = "Неверный код! Решите математический пример:";
                 createMathCaptcha();
@@ -493,88 +492,202 @@ if (feedbackForm) {
     });
 }
 
-const ageGrid = document.getElementById("age-grid");
+const themeBtn = document.getElementById("theme-btn");
 
-if (ageGrid) {
-    const birthInput = document.getElementById("birthdate-input");
-    const earthDaysTotal = document.getElementById("earth-days-total");
+if (themeBtn) {
+    const root = document.documentElement;
 
-    const planetCycles = [
-        { name: "Меркурий", img: "images/mercury.png", yearDays: 87.97, solarDayHours: 4222.6 },
-        { name: "Венера", img: "images/venus.png", yearDays: 224.70, solarDayHours: 2802.0 },
-        { name: "Земля", img: "images/earth.png", yearDays: 365.256, solarDayHours: 24.0 },
-        { name: "Марс", img: "images/mars.png", yearDays: 686.98, solarDayHours: 24.66 },
-        { name: "Юпитер", img: "images/jupiter.png", yearDays: 4332.59, solarDayHours: 9.93 },
-        { name: "Сатурн", img: "images/saturn.png", yearDays: 10759.22, solarDayHours: 10.7 },
-        { name: "Уран", img: "images/uranus.png", yearDays: 30688.5, solarDayHours: 17.24 },
-        { name: "Нептун", img: "images/neptune.png", yearDays: 60195.0, solarDayHours: 16.11 }
-    ];
-
-    function formatRuDate(dateObj) {
-        return dateObj.toLocaleDateString("ru-RU", {
-            day: "numeric",
-            month: "long",
-            year: "numeric"
-        });
+    function showThemeIcon() {
+        const isLight = root.getAttribute("data-theme") === "light";
+        themeBtn.textContent = isLight ? "🌙" : "☀️";
+        themeBtn.setAttribute("aria-label", isLight ? "Включить тёмную тему" : "Включить светлую тему");
+        themeBtn.title = isLight ? "Тёмная тема" : "Светлая тема";
     }
 
-    function renderAgeCards() {
-        const birthDate = new Date(birthInput.value);
-        const now = new Date();
+    themeBtn.addEventListener("click", () => {
+        const toLight = root.getAttribute("data-theme") !== "light";
+        if (toLight) {
+            root.setAttribute("data-theme", "light");
+        } else {
+            root.removeAttribute("data-theme");
+        }
+        try {
+            localStorage.setItem("solarium_theme", toLight ? "light" : "dark");
+        } catch (e) {
+            console.warn("Тема не сохранена", e);
+        }
+        showThemeIcon();
+    });
 
-        if (isNaN(birthDate.getTime()) || birthDate > now) {
-            earthDaysTotal.textContent = "Укажите корректную дату в прошлом";
-            ageGrid.innerHTML = "";
+    showThemeIcon();
+}
+
+const productGrid = document.getElementById("product-grid");
+
+if (productGrid) {
+    const cartPanel = document.getElementById("cart-panel");
+    const cartList = document.getElementById("cart-list");
+    const cartEmpty = document.getElementById("cart-empty");
+    const cartTotal = document.getElementById("cart-total");
+    const checkoutBtn = document.getElementById("checkout-btn");
+    const orderForm = document.getElementById("order-form");
+    const orderSuccess = document.getElementById("order-success");
+    const orderSuccessText = document.getElementById("order-success-text");
+    const orderNewBtn = document.getElementById("order-new-btn");
+    const orderAddress = document.getElementById("order-address");
+    const captchaCode = document.getElementById("order-captcha-code");
+    const captchaInput = document.getElementById("order-captcha-input");
+    const captchaCheck = document.getElementById("order-check-captcha");
+    const captchaStatus = document.getElementById("order-captcha-status");
+    const submitBtn = document.getElementById("order-submit-btn");
+
+    const products = {};
+    const cart = {};
+    let captchaValue = "";
+    let captchaPassed = false;
+
+    productGrid.querySelectorAll(".product-card").forEach(card => {
+        products[card.dataset.id] = { name: card.dataset.name, price: Number(card.dataset.price) };
+    });
+
+    function formatPrice(value) {
+        return value.toLocaleString("ru-RU") + " руб.";
+    }
+
+    function getTotal() {
+        return Object.keys(cart).reduce((sum, id) => sum + products[id].price * cart[id], 0);
+    }
+
+    function renderCart() {
+        cartList.innerHTML = "";
+        const ids = Object.keys(cart);
+
+        ids.forEach(id => {
+            const item = document.createElement("li");
+            item.className = "cart-item";
+
+            const name = document.createElement("span");
+            name.className = "cart-item-name";
+            name.textContent = products[id].name;
+
+            const sum = document.createElement("span");
+            sum.className = "cart-item-sum";
+            sum.textContent = formatPrice(products[id].price * cart[id]);
+
+            const info = document.createElement("span");
+            info.className = "cart-item-info";
+            info.textContent = cart[id] + " шт. по " + formatPrice(products[id].price);
+
+            const removeBtn = document.createElement("button");
+            removeBtn.type = "button";
+            removeBtn.className = "cart-remove";
+            removeBtn.textContent = "Убрать";
+            removeBtn.addEventListener("click", () => {
+                delete cart[id];
+                renderCart();
+            });
+
+            item.append(name, sum, info, removeBtn);
+            cartList.appendChild(item);
+        });
+
+        cartEmpty.classList.toggle("hidden", ids.length > 0);
+        cartTotal.textContent = formatPrice(getTotal());
+        checkoutBtn.disabled = ids.length === 0;
+
+        if (ids.length === 0) {
+            orderForm.classList.add("hidden");
+        }
+    }
+
+    function addToCart(id) {
+        if (!products[id]) return;
+        cart[id] = (cart[id] || 0) + 1;
+        orderSuccess.classList.add("hidden");
+        renderCart();
+    }
+
+    function newCaptcha() {
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
+        captchaValue = "";
+        for (let i = 0; i < 5; i++) {
+            captchaValue += chars[Math.floor(Math.random() * chars.length)];
+        }
+        captchaCode.textContent = captchaValue;
+        captchaInput.value = "";
+        captchaPassed = false;
+        submitBtn.disabled = true;
+        captchaStatus.textContent = "";
+    }
+
+    productGrid.querySelectorAll(".product-card").forEach(card => {
+        card.addEventListener("dragstart", (e) => {
+            e.dataTransfer.setData("text/plain", card.dataset.id);
+            e.dataTransfer.effectAllowed = "copy";
+            card.classList.add("dragging");
+        });
+        card.addEventListener("dragend", () => card.classList.remove("dragging"));
+        card.querySelector(".add-btn").addEventListener("click", () => addToCart(card.dataset.id));
+    });
+
+    cartPanel.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        cartPanel.classList.add("over");
+    });
+    cartPanel.addEventListener("dragleave", (e) => {
+        if (!cartPanel.contains(e.relatedTarget)) cartPanel.classList.remove("over");
+    });
+    cartPanel.addEventListener("drop", (e) => {
+        e.preventDefault();
+        cartPanel.classList.remove("over");
+        addToCart(e.dataTransfer.getData("text/plain"));
+    });
+
+    checkoutBtn.addEventListener("click", () => {
+        orderSuccess.classList.add("hidden");
+        orderForm.classList.remove("hidden");
+        newCaptcha();
+        orderForm.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    captchaCheck.addEventListener("click", () => {
+        const value = captchaInput.value.trim();
+        if (value === "") {
+            captchaStatus.style.color = "var(--bad)";
+            captchaStatus.textContent = "Введите код проверки";
             return;
         }
+        if (value.toLowerCase() === captchaValue.toLowerCase()) {
+            captchaPassed = true;
+            submitBtn.disabled = false;
+            captchaStatus.style.color = "var(--good)";
+            captchaStatus.textContent = "Проверка пройдена";
+        } else {
+            newCaptcha();
+            captchaStatus.style.color = "var(--bad)";
+            captchaStatus.textContent = "Неверный код, попробуйте ещё раз";
+        }
+    });
 
-        const diffMs = now - birthDate;
-        const earthDays = diffMs / (1000 * 60 * 60 * 24);
-        const earthHours = diffMs / (1000 * 60 * 60);
+    orderForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (!captchaPassed) return;
+        const number = Math.floor(Math.random() * 9000) + 1000;
+        orderSuccessText.textContent = "Заказ №" + number + " на сумму " + formatPrice(getTotal()) + " принят. Адрес доставки: " + orderAddress.value.trim() + ".";
+        Object.keys(cart).forEach(id => delete cart[id]);
+        renderCart();
+        orderForm.reset();
+        orderForm.classList.add("hidden");
+        orderSuccess.classList.remove("hidden");
+        orderSuccess.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
 
-        earthDaysTotal.textContent = `${Math.floor(earthDays).toLocaleString("ru-RU")} земных дней`;
-        ageGrid.innerHTML = "";
+    orderNewBtn.addEventListener("click", () => {
+        orderSuccess.classList.add("hidden");
+        productGrid.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
 
-        planetCycles.forEach(planet => {
-            const planetYears = earthDays / planet.yearDays;
-            const planetSols = Math.floor(earthHours / planet.solarDayHours);
-
-            const nextIntegerYear = Math.floor(planetYears) + 1;
-            const totalDaysToNextBday = nextIntegerYear * planet.yearDays;
-            const nextBdayDate = new Date(birthDate.getTime() + totalDaysToNextBday * 24 * 60 * 60 * 1000);
-
-            const card = document.createElement("div");
-            card.className = "gravity-card";
-            card.innerHTML = `
-                <div class="gravity-card-header">
-                    <img src="${planet.img}" alt="${planet.name}">
-                    <div>
-                        <h3>${planet.name}</h3>
-                        <span class="gravity-ratio">Год = ${planet.yearDays} земн. дн.</span>
-                    </div>
-                </div>
-                <div class="gravity-results">
-                    <div class="res-block">
-                        <span>Ваш возраст:</span>
-                        <strong class="highlight">${planetYears.toFixed(2)} лет</strong>
-                    </div>
-                    <div class="res-block">
-                        <span>Прожито суток:</span>
-                        <strong>${planetSols.toLocaleString("ru-RU")}</strong>
-                    </div>
-                </div>
-                <div class="next-birthday-tag">
-                    Следующий ДР (${nextIntegerYear}-й год):<br>
-                    <strong>${formatRuDate(nextBdayDate)}</strong>
-                </div>
-            `;
-            ageGrid.appendChild(card);
-        });
-    }
-
-    renderAgeCards();
-    birthInput.addEventListener("change", renderAgeCards);
-    birthInput.addEventListener("input", renderAgeCards);
+    renderCart();
 }
 
 const quizData = [
@@ -708,7 +821,7 @@ function renderChoiceOptions(q, isMultiple) {
 
         const marker = document.createElement('span');
         marker.textContent = isMultiple ? '☐' : '○';
-        marker.style.color = '#00d2ff';
+        marker.style.color = 'var(--accent-alt)';
         marker.style.fontSize = '1.2rem';
 
         const label = document.createElement('span');

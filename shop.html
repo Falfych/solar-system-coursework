@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOLARIUM - Магазин грунта</title>
+    <script>try{if(localStorage.getItem("solarium_theme")==="light"){document.documentElement.setAttribute("data-theme","light");}}catch(e){}</script>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" type="image/png" href="images/icon.png">
+</head>
+<body class="subpage">
+
+    <header class="site-header">
+        <a href="index.html" class="logo">SOLA<span>RIUM</span></a>
+
+        <input type="checkbox" id="menu-toggle" class="menu-checkbox">
+        <label for="menu-toggle" class="burger-button">&#9776;</label>
+
+        <nav class="navigation-menu">
+            <a href="index.html">Карта системы</a>
+            <a href="shop.html" class="active">Магазин грунта</a>
+            <a href="gravity.html">Калькулятор гравитации</a>
+            <a href="quiz.html">Викторина</a>
+            <a href="feedback.html">Связь</a>
+        </nav>
+    </header>
+
+    <main class="page-container">
+        <section class="page-hero">
+            <h1>Магазин космического грунта</h1>
+            <p>Перетащите банку с грунтом в корзину или нажмите «В корзину». В продаже грунт твёрдых планет и Луны, газовые гиганты поверхности не имеют.</p>
+        </section>
+
+        <div class="shop-layout">
+            <div class="product-grid" id="product-grid">
+                <article class="product-card" draggable="true" data-id="moon" data-name="Грунт Луны" data-price="1200">
+                    <img src="images/moon.png" alt="Грунт Луны" draggable="false">
+                    <h3>Грунт Луны</h3>
+                    <p>Светло-серый реголит с кратерных равнин</p>
+                    <span class="product-price">1 200 руб. за банку 100 г</span>
+                    <button type="button" class="add-btn">В корзину</button>
+                </article>
+                <article class="product-card" draggable="true" data-id="mercury" data-name="Грунт Меркурия" data-price="2400">
+                    <img src="images/mercury.png" alt="Грунт Меркурия" draggable="false">
+                    <h3>Грунт Меркурия</h3>
+                    <p>Тёмный серый реголит, изрытый метеоритами</p>
+                    <span class="product-price">2 400 руб. за банку 100 г</span>
+                    <button type="button" class="add-btn">В корзину</button>
+                </article>
+                <article class="product-card" draggable="true" data-id="venus" data-name="Грунт Венеры" data-price="3100">
+                    <img src="images/venus.png" alt="Грунт Венеры" draggable="false">
+                    <h3>Грунт Венеры</h3>
+                    <p>Красновато-бурый базальтовый песок</p>
+                    <span class="product-price">3 100 руб. за банку 100 г</span>
+                    <button type="button" class="add-btn">В корзину</button>
+                </article>
+                <article class="product-card" draggable="true" data-id="earth" data-name="Грунт Земли" data-price="150">
+                    <img src="images/earth.png" alt="Грунт Земли" draggable="false">
+                    <h3>Грунт Земли</h3>
+                    <p>Плодородный чернозём для домашних цветов</p>
+                    <span class="product-price">150 руб. за банку 100 г</span>
+                    <button type="button" class="add-btn">В корзину</button>
+                </article>
+                <article class="product-card" draggable="true" data-id="mars" data-name="Грунт Марса" data-price="1800">
+                    <img src="images/mars.png" alt="Грунт Марса" draggable="false">
+                    <h3>Грунт Марса</h3>
+                    <p>Красный железистый песок с оксидами железа</p>
+                    <span class="product-price">1 800 руб. за банку 100 г</span>
+                    <button type="button" class="add-btn">В корзину</button>
+                </article>
+            </div>
+
+            <aside class="cart-panel" id="cart-panel">
+                <h2>Корзина</h2>
+                <div class="cart-drop">
+                    <p class="cart-empty" id="cart-empty">Перетащите товар сюда</p>
+                    <ul class="cart-list" id="cart-list"></ul>
+                </div>
+                <div class="cart-total">
+                    <span>Итого:</span>
+                    <strong id="cart-total">0 руб.</strong>
+                </div>
+                <button type="button" id="checkout-btn" class="feedback-submit-btn" disabled>Оформить заказ</button>
+            </aside>
+        </div>
+
+        <form class="feedback-card order-form hidden" id="order-form">
+            <div class="form-row">
+                <div class="form-field">
+                    <label for="order-name">Ваше имя:</label>
+                    <input type="text" id="order-name" placeholder="Например, Алексей" required>
+                </div>
+
+                <div class="form-field">
+                    <label for="order-phone">Телефон:</label>
+                    <input type="tel" id="order-phone" placeholder="+7 900 000-00-00" required>
+                </div>
+            </div>
+
+            <div class="form-field">
+                <label for="order-address">Адрес доставки:</label>
+                <textarea id="order-address" rows="2" placeholder="Город, улица, дом, квартира" required></textarea>
+            </div>
+
+            <div class="captcha-panel">
+                <label>Подтвердите, что вы не робот:</label>
+                <div class="captcha-controls">
+                    <div id="order-captcha-code" class="captcha-display"></div>
+                    <input type="text" id="order-captcha-input" placeholder="Введите код">
+                    <button type="button" id="order-check-captcha" class="captcha-verify-btn">Проверить</button>
+                </div>
+                <p id="order-captcha-status" class="captcha-status"></p>
+            </div>
+
+            <button type="submit" id="order-submit-btn" class="feedback-submit-btn" disabled>Заказать</button>
+        </form>
+
+        <div id="order-success" class="feedback-card success-box order-form hidden">
+            <div class="success-icon">✓</div>
+            <h2>Заказ оформлен!</h2>
+            <p id="order-success-text"></p>
+            <button type="button" id="order-new-btn" class="feedback-submit-btn">Вернуться в магазин</button>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>© 2026 SOLARIUM - Интерактивный атлас Солнечной системы</p>
+    </footer>
+
+    <audio id="bg-music" src="audio/bg-music.mp3" loop preload="auto"></audio>
+    <button id="theme-btn" class="theme-btn" title="Светлая тема">☀️</button>
+    <button id="music-toggle-btn" class="music-btn" title="Фоновая музыка">🔇</button>
+
+    <script src="js/script.js"></script>
+</body>
+</html>

@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SOLARIUM - Калькулятор гравитации</title>
+    <script>try{if(localStorage.getItem("solarium_theme")==="light"){document.documentElement.setAttribute("data-theme","light");}}catch(e){}</script>
     <link rel="stylesheet" href="css/style.css">
     <link rel="icon" type="image/png" href="images/icon.png">
 </head>
@@ -17,7 +18,7 @@
 
         <nav class="navigation-menu">
             <a href="index.html">Карта системы</a>
-            <a href="age.html">Космический возраст</a>
+            <a href="shop.html">Магазин грунта</a>
             <a href="gravity.html" class="active">Калькулятор гравитации</a>
             <a href="quiz.html">Викторина</a>
             <a href="feedback.html">Связь</a>
@@ -53,6 +54,7 @@
     </footer>
 
     <audio id="bg-music" src="audio/bg-music.mp3" loop preload="auto"></audio>
+    <button id="theme-btn" class="theme-btn" title="Светлая тема">☀️</button>
     <button id="music-toggle-btn" class="music-btn" title="Фоновая музыка">🔇</button>
 
     <script src="js/script.js"></script>
